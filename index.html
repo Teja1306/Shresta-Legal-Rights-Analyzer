@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shresta — Legal Rights Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --surface: #f8f7f4;
+    --white: #ffffff;
+    --gold: #b5831c;
+    --gold-bg: #fdf6e3;
+    --gold-border: #e8c96d;
+    --teal: #0f6e56;
+    --teal-bg: #e1f5ee;
+    --teal-border: #5dcaa5;
+    --red: #a32d2d;
+    --red-bg: #fcebeb;
+    --red-border: #f09595;
+    --blue: #185fa5;
+    --blue-bg: #e6f1fb;
+    --blue-border: #85b7eb;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    transition: 0.3s;
+}
+
+.logo img:hover {
+    transform: scale(1.1);
+}
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .header-badge {
+    background: rgba(181,131,28,0.2);
+    border: 1px solid rgba(181,131,28,0.4);
+    color: var(--gold-border);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    padding: 64px 2rem 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(181,131,28,0.15) 0%, transparent 70%);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(181,131,28,0.15);
+    border: 1px solid rgba(181,131,28,0.3);
+    color: var(--gold-border);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+    max-width: 700px;
+    margin: 0 auto 16px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--gold-border); }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* ── MAIN CARD ── */
+  .main-wrap {
+    max-width: 900px;
+    margin: -40px auto 0;
+    padding: 0 1.5rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .analysis-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .card-top {
+    padding: 2rem 2rem 0;
+    border-bottom: 1px solid #f0ede6;
+  }
+
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    border: 1.5px solid #e2dfd8;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.2s;
+    background: #fdfcfa;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: #fff;
+  }
+  textarea::placeholder { color: var(--ink-3); }
+
+  .card-bottom {
+    padding: 1.25rem 2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-analyze {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-analyze:hover { background: #1e293b; transform: translateY(-1px); }
+  .btn-analyze:active { transform: translateY(0); }
+  .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-clear {
+    background: none;
+    border: 1.5px solid #e2dfd8;
+    border-radius: var(--radius-sm);
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear:hover { border-color: var(--ink-3); background: #fafaf8; }
+
+  .examples-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 1rem 2rem 1.5rem;
+    border-top: 1px dashed #ece9e0;
+  }
+  .example-pill {
+    background: var(--surface);
+    border: 1px solid #e2dfd8;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .example-pill:hover {
+    background: var(--gold-bg);
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  /* ── LOADING ── */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid #f0ede6;
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: var(--ink-3); font-size: 14px; }
+
+  /* ── ERROR ── */
+  .error-box {
+    display: none;
+    margin: 1.5rem 2rem;
+    padding: 14px 18px;
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius-sm);
+    color: var(--red);
+    font-size: 14px;
+  }
+
+  /* ── RESULTS ── */
+  #results { display: none; }
+
+  .results-header {
+    padding: 1.5rem 2rem 0;
+    border-top: 1px solid #f0ede6;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid #e8e4db;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.teal { color: var(--teal); }
+  .stat-value.blue { color: var(--blue); }
+
+  /* Confidence bar */
+  .confidence-wrap {
+    margin-bottom: 1.5rem;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid #e8e4db;
+    border-radius: var(--radius-sm);
+  }
+  .conf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .conf-pct {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .conf-bar-bg {
+    height: 8px;
+    background: #ece9e0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .conf-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--gold), #e8a820);
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Conversion table */
+  .section-title {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 1.5rem 2rem 0.75rem;
+    font-weight: 500;
+  }
+
+  .conversion-table {
+    margin: 0 2rem;
+    border: 1px solid #e8e4db;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-size: 13.5px;
+  }
+  .ct-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0ede6;
+    gap: 12px;
+    animation: fadeSlide 0.3s ease forwards;
+    opacity: 0;
+  }
+  .ct-row:last-child { border-bottom: none; }
+  .ct-row:nth-child(even) { background: #fdfcfa; }
+  .ct-lay { color: var(--ink-2); }
+  .ct-arrow { color: var(--gold); font-size: 16px; }
+  .ct-legal {
+    font-weight: 500;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  /* Law cards */
+  .law-section {
+    padding: 0 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .law-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .law-card {
+    background: var(--white);
+    border: 1px solid #e8e4db;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    animation: fadeSlide 0.4s ease forwards;
+    opacity: 0;
+    transition: box-shadow 0.2s;
+  }
+  .law-card:hover { box-shadow: var(--shadow); }
+
+  .law-card.constitution {
+    border-left: 3px solid var(--gold);
+    background: linear-gradient(135deg, var(--gold-bg) 0%, var(--white) 40%);
+  }
+  .law-card.ipc {
+    border-left: 3px solid var(--teal);
+    background: linear-gradient(135deg, var(--teal-bg) 0%, var(--white) 40%);
+  }
+
+  .law-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .law-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .law-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-gold {
+    background: var(--gold-bg);
+    color: var(--gold);
+    border: 1px solid var(--gold-border);
+  }
+  .badge-teal {
+    background: var(--teal-bg);
+    color: var(--teal);
+    border: 1px solid var(--teal-border);
+  }
+  .law-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .law-desc {
+    font-size: 13.5px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  .law-concept {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .law-concept span {
+    background: var(--surface);
+    border: 1px solid #e2dfd8;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Concept pills */
+  .concept-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 2rem 1.5rem;
+  }
+  .concept-pill {
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-border);
+    color: var(--blue);
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+    animation: fadeSlide 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  .results-footer {
+    padding: 1rem 2rem 1.5rem;
+    background: var(--surface);
+    border-top: 1px solid #ece9e0;
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+
+  /* ── INFO SECTION ── */
+  .info-section {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .info-card {
+    background: var(--white);
+    border: 1px solid #e8e4db;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .info-card-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .info-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .info-card p {
+    font-size: 13.5px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    padding: 2rem;
+    text-align: center;
+    color: rgba(255,255,255,0.35);
+    font-size: 12px;
+    margin-top: 3rem;
+    line-height: 1.8;
+  }
+  footer strong { color: rgba(255,255,255,0.6); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card-top, .card-bottom { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .section-title, .law-section, .concept-cloud, .results-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .conversion-table { margin: 0 1.25rem; }
+    .examples-row { padding: 1rem 1.25rem; }
+    .hero { padding: 40px 1.25rem 64px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+    <img src="logo.png" alt="Logo">
+    </div>
+    <div>
+      <div class="logo-text">Shresta</div>
+      <div class="logo-sub">Legal Rights Analyzer</div>
+    </div>
+  </a>
+  <div class="header-badge">IPC + Constitutional</div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">AI-Powered Legal Analysis</div>
+  <h1>Know Your <span>Legal Rights</span> in Plain Language</h1>
+  <p>Describe your situation in everyday language — Shresta maps it to the exact Constitutional Articles and IPC Sections that protect you.</p>
+</section>
+
+<div class="main-wrap">
+  <div class="analysis-card">
+
+    <div class="card-top">
+      <div class="card-label">Describe Your Legal Issue</div>
+      <textarea id="inputText" placeholder="Example: My neighbor threatened me with a weapon and I am afraid for my safety. The police didn't help when I reported it..." spellcheck="true"></textarea>
+    </div>
+
+    <div class="card-bottom">
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeText()">
+        <span id="btnText">⚖ Analyze My Rights</span>
+      </button>
+      <button class="btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="examples-row">
+      <span style="font-size:12px;color:var(--ink-3);align-self:center;flex-shrink:0">Try an example:</span>
+      <div class="example-pill" onclick="loadExample(0)">Arrested without warrant</div>
+      <div class="example-pill" onclick="loadExample(1)">Police torture in custody</div>
+      <div class="example-pill" onclick="loadExample(2)">Child forced to work</div>
+      <div class="example-pill" onclick="loadExample(3)">Dowry harassment</div>
+      <div class="example-pill" onclick="loadExample(4)">Internet shutdown</div>
+      <div class="example-pill" onclick="loadExample(5)">Environmental pollution</div>
+      <div class="example-pill" onclick="loadExample(6)">Sexual harassment at work</div>
+    </div>
+
+    <div class="loading" id="loadingBox">
+      <div class="spinner"></div>
+      <p>Analyzing your legal situation…</p>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div id="results">
+      <div class="results-header">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="confidence-wrap">
+          <div class="conf-header">
+            <span>Analysis Confidence Score</span>
+            <span class="conf-pct" id="confPct">0%</span>
+          </div>
+          <div class="conf-bar-bg">
+            <div class="conf-bar-fill" id="confBar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" id="convTitle" style="display:none">Layman → Legal Conversion</div>
+      <div class="conversion-table" id="convTable"></div>
+
+      <div class="section-title" id="conceptTitle" style="display:none">Detected Legal Concepts</div>
+      <div class="concept-cloud" id="conceptCloud"></div>
+
+      <div class="section-title" id="constTitle" style="display:none">📜 Constitutional Articles</div>
+      <div class="law-section">
+        <div class="law-grid" id="constGrid"></div>
+      </div>
+
+      <div class="section-title" id="ipcTitle" style="display:none">⚖ IPC / Legal Sections</div>
+      <div class="law-section">
+        <div class="law-grid" id="ipcGrid"></div>
+      </div>
+
+      <div class="results-footer">
+        ⚠️ <strong>Disclaimer:</strong> This tool is for legal awareness and educational purposes only. Results are based on NLP phrase matching and rule-based classification. For actual legal advice, please consult a qualified advocate or legal professional.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Info section -->
+<div class="info-section">
+  <div class="info-card">
+    <div class="info-card-icon" style="background:#fdf6e3;">📝</div>
+    <h3>How It Works</h3>
+    <p>You describe your issue in simple language. Shresta converts it to legal terminology and maps it to the appropriate laws using NLP and a curated legal thesaurus.</p>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon" style="background:#e1f5ee;">⚖️</div>
+    <h3>What We Cover</h3>
+    <p>Fundamental rights, personal liberty, criminal law (IPC), women's rights, child rights, property rights, environmental law, and more — 500+ phrase mappings.</p>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon" style="background:#e6f1fb;">🔒</div>
+    <h3>Privacy First</h3>
+    <p>Your input is processed locally via our secure API. We do not store your legal queries or personal information.</p>
+  </div>
+</div>
+
+<footer>
+  <strong>Shresta — Legal Rights Analyzer</strong><br>
+  Built for legal awareness · Constitutional Articles &amp; IPC Sections · India<br>
+  Not a substitute for qualified legal advice.
+</footer>
+
+<script>
+const BACKEND_URL = 'http://127.0.0.1:8000';
+
+const EXAMPLES = [
+  "I was arrested without any warrant or proof and detained illegally for two days without being produced before a magistrate.",
+  "I was beaten by the police during custody and forced to sign a confession statement under pressure.",
+  "My neighbor's factory has been employing minor children who are made to work long hours for very little money.",
+  "My husband and his family are mentally harassing me for dowry and have been beating me regularly.",
+  "The government shut down the internet in our area for 3 days and we were stopped from expressing any opinions online.",
+  "A factory near our village has been polluting the river and the air with toxic waste causing health problems.",
+  "My manager at the workplace has been sexually harassing me and making inappropriate comments every day.",
+];
+
+function loadExample(i) {
+  document.getElementById('inputText').value = EXAMPLES[i];
+  document.getElementById('inputText').focus();
+}
+
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('loadingBox').style.display = 'none';
+}
+
+function showLoading(v) {
+  document.getElementById('loadingBox').style.display = v ? 'flex' : 'none';
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+
+function delay(n, el) {
+  el.style.animationDelay = n * 80 + 'ms';
+}
+
+async function analyzeText() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) { showError('Please describe your legal issue above.'); return; }
+
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  showLoading(true);
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('btnText').textContent = 'Analyzing…';
+
+  try {
+    const resp = await fetch(`${BACKEND_URL}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+
+    if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+    const data = await resp.json();
+
+    if (data.error) { showError(data.error); return; }
+    renderResults(data);
+  } catch (e) {
+    showError(`Could not connect to backend. Make sure the FastAPI server is running at ${BACKEND_URL}. Error: ${e.message}`);
+  } finally {
+    showLoading(false);
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('btnText').textContent = '⚖ Analyze My Rights';
+  }
+}
+
+function renderResults(d) {
+  // Stats
+  const statsGrid = document.getElementById('statsGrid');
+  statsGrid.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Concepts Found</div>
+      <div class="stat-value gold">${d.total_concepts}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Constitutional Articles</div>
+      <div class="stat-value teal">${d.total_articles}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">IPC / Legal Sections</div>
+      <div class="stat-value blue">${d.total_sections}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Laws Identified</div>
+      <div class="stat-value">${d.total_articles + d.total_sections}</div>
+    </div>
+  `;
+
+  // Confidence
+  const pct = Math.min(100, Math.round(d.confidence_score));
+  document.getElementById('confPct').textContent = pct + '%';
+  document.getElementById('confBar').style.width = pct + '%';
+
+  // Conversion table
+  const entries = Object.entries(d.layman_to_legal_mapping || {});
+  const convTable = document.getElementById('convTable');
+  const convTitle = document.getElementById('convTitle');
+  if (entries.length > 0) {
+    convTitle.style.display = 'block';
+    convTable.innerHTML = entries.map(([lay, leg], i) => `
+      <div class="ct-row" style="animation-delay:${i*60}ms">
+        <span class="ct-lay">"${lay}"</span>
+        <span class="ct-arrow">→</span>
+        <span class="ct-legal">${leg}</span>
+      </div>
+    `).join('');
+  } else {
+    convTitle.style.display = 'none';
+    convTable.innerHTML = '';
+  }
+
+  // Concepts
+  const conceptCloud = document.getElementById('conceptCloud');
+  const conceptTitle = document.getElementById('conceptTitle');
+  if (d.detected_concepts && d.detected_concepts.length > 0) {
+    conceptTitle.style.display = 'block';
+    conceptCloud.innerHTML = d.detected_concepts.map((c, i) => `
+      <div class="concept-pill" style="animation-delay:${i*50}ms">${c}</div>
+    `).join('');
+  } else {
+    conceptTitle.style.display = 'none';
+    conceptCloud.innerHTML = '';
+  }
+
+  // Constitutional Articles
+  const constGrid = document.getElementById('constGrid');
+  const constTitle = document.getElementById('constTitle');
+  if (d.constitutional_articles && d.constitutional_articles.length > 0) {
+    constTitle.style.display = 'block';
+    constGrid.innerHTML = d.constitutional_articles.map((a, i) => `
+      <div class="law-card constitution" style="animation-delay:${i*80}ms">
+        <div class="law-card-header">
+          <div class="law-number">${a.article}</div>
+          <span class="law-badge badge-gold">Constitutional</span>
+        </div>
+        <div class="law-title">${a.title}</div>
+        <div class="law-desc">${a.description}</div>
+        ${a.concept ? `<div class="law-concept">Triggered by: <span>${a.concept}</span></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    constTitle.style.display = 'none';
+    constGrid.innerHTML = '';
+  }
+
+  // IPC Sections
+  const ipcGrid = document.getElementById('ipcGrid');
+  const ipcTitle = document.getElementById('ipcTitle');
+  if (d.ipc_sections && d.ipc_sections.length > 0) {
+    ipcTitle.style.display = 'block';
+    ipcGrid.innerHTML = d.ipc_sections.map((s, i) => `
+      <div class="law-card ipc" style="animation-delay:${i*80}ms">
+        <div class="law-card-header">
+          <div class="law-number">${s.section}</div>
+          <span class="law-badge badge-teal">IPC / Law</span>
+        </div>
+        <div class="law-title">${s.title}</div>
+        <div class="law-desc">${s.description}</div>
+        ${s.concept ? `<div class="law-concept">Triggered by: <span>${s.concept}</span></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    ipcTitle.style.display = 'none';
+    ipcGrid.innerHTML = '';
+  }
+
+  if (d.total_concepts === 0) {
+    showError('No specific legal concepts detected. Try describing your issue with more detail or choose one of the examples above.');
+    document.getElementById('results').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('inputText').addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.key === 'Enter') analyzeText();
+});
+</script>
+</body>
+</html>
